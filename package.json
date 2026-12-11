@@ -1,0 +1,13 @@
+{
+  "name": "n8n-claude-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-style n8n + Anthropic Claude integration example: AI ticket triage with structured outputs, retries and guardrails.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-workflows.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

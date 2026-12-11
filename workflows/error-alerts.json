@@ -1,0 +1,84 @@
+{
+  "name": "Claude Triage – Error Alerts",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0000-4000-8000-000000000101",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Fires when ANY node in the main workflow crashes unexpectedly.\nconst e = $input.first().json;\nreturn [{ json: {\n  alert: `n8n workflow \"${e.workflow?.name}\" failed at node \"${e.execution?.lastNodeExecuted}\"`,\n  error: e.execution?.error?.message,\n  execution_url: e.execution?.url,\n  at: new Date().toISOString(),\n} }];"
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000102",
+      "name": "Build Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1e2d3c4-0000-4000-8000-000000000103",
+              "name": "channel",
+              "value": "#automation-alerts",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a1b2c3d4-0000-4000-8000-000000000104",
+      "name": "Send Alert → Slack/Email (swap in)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Alert → Slack/Email (swap in)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
